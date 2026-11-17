@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -28,6 +29,8 @@ from torch import nn
 
 from icumort.features import SeqTensors
 from icumort.metrics import auroc
+
+MIN_DELTA = 1e-4  # early stopping: a new best validation loss must be this much below the previous best
 
 
 @dataclass(frozen=True)
@@ -148,7 +151,9 @@ def train(spec: ModelSpec, cfg: TrainConfig, fit: dict[str, torch.Tensor], y_fit
           val: dict[str, torch.Tensor], y_val: np.ndarray, seed: int) -> tuple[nn.Module, pd.DataFrame]:
     """Train with Adam and binary cross-entropy, keeping the epoch with the lowest validation loss.
 
-    Returns the model with the best weights and the per-epoch history (train loss, validation loss and AUROC).
+    An epoch replaces the kept one only if its validation loss is more than ``MIN_DELTA`` lower (``kept_epoch`` replays
+    this rule), and training stops after ``cfg.patience`` epochs without such an improvement. Returns the model with
+    the kept weights and the per-epoch history (train loss, validation loss and AUROC).
     """
     device = fit["x"].device
     torch.manual_seed(seed)
@@ -175,14 +180,31 @@ def train(spec: ModelSpec, cfg: TrainConfig, fit: dict[str, torch.Tensor], y_fit
         val_loss = float(loss_fn(torch.as_tensor(logits, device=device), yv))
         rows.append({"epoch": epoch, "train_loss": total / len(yf), "val_loss": val_loss,
                      "val_auroc": auroc(logits, y_val), "seconds": time.perf_counter() - t0})
-        if val_loss < best - 1e-4:
+        if val_loss < best - MIN_DELTA:
             best, best_state, wait = val_loss, copy.deepcopy(model.state_dict()), 0
         else:
             wait += 1
             if wait >= cfg.patience:
                 break
+    if best_state is None:
+        raise ValueError("validation loss was not finite at any epoch, so there are no weights to keep")
     model.load_state_dict(best_state)
     return model, pd.DataFrame(rows)
+
+
+def kept_epoch(val_loss: Sequence[float], min_delta: float = MIN_DELTA) -> int:
+    """The 1-based epoch whose weights ``train`` keeps, replayed from its validation-loss history.
+
+    ``train`` only keeps an epoch whose loss is more than ``min_delta`` below the best so far, so this can be earlier
+    than the argmin of ``val_loss`` when a later epoch improves on the best by less than ``min_delta``.
+    """
+    best, kept = np.inf, 0
+    for epoch, loss in enumerate(val_loss, start=1):
+        if loss < best - min_delta:
+            best, kept = loss, epoch
+    if kept == 0:
+        raise ValueError("validation loss was not finite at any epoch, so no epoch was kept")
+    return kept
 
 
 def tune(fit: dict[str, torch.Tensor], y_fit: np.ndarray, val: dict[str, torch.Tensor], y_val: np.ndarray,

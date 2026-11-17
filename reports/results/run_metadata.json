@@ -1,5 +1,5 @@
 {
-  "started_utc": "2026-10-10T16:06:37+00:00",
+  "started_utc": "2026-11-17T18:03:15+00:00",
   "quick": false,
   "settings": {
     "split_seed": 0,
@@ -120,26 +120,23 @@
   "shap_check_max_abs_diff": 0.0,
   "timings_s": {
     "download": 0.0,
-    "parse": 0.8,
-    "features": 0.0,
-    "hourly tensors": 1.2,
+    "parse": 2.1,
+    "features": 0.1,
+    "hourly tensors": 2.8,
     "logistic regression": 0.0,
-    "xgboost": 0.1,
+    "xgboost": 0.0,
     "train lstm": 0.0,
-    "train gru": 0.2,
+    "train gru": 0.0,
     "train grud": 0.0,
-    "bootstrap": 10.3,
-    "permutation importance": 40.0,
-    "permutation importance (GPU)": 5.5
+    "bootstrap": 22.8
   },
   "gpu_stages": [
-    "permutation importance (GPU)",
     "train gru",
     "train grud",
     "train lstm"
   ],
-  "gpu_seconds": 5.7,
-  "total_seconds": 58.2,
+  "gpu_seconds": 0.1,
+  "total_seconds": 27.9,
   "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
   "versions": {
     "python": "3.12.10",

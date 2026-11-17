@@ -50,7 +50,9 @@ from icumort.metrics import (  # noqa: E402
     BOOT_METRICS, auprc, auroc, bootstrap_indices, bootstrap_metrics, brier, event1, event1_threshold, event2, holm,
     paired_p, platt_apply, platt_fit, reliability, summarize,
 )
-from icumort.models import ModelSpec, TrainConfig, build, predict_logits, to_device, train  # noqa: E402
+from icumort.models import (  # noqa: E402
+    ModelSpec, TrainConfig, build, kept_epoch, predict_logits, to_device, train,
+)
 from icumort.models import tune as tune_rnn  # noqa: E402
 from icumort.tabular import (  # noqa: E402
     logreg_fit, score_model_fit, score_model_predict, tune_xgb, xgb_contributions, xgb_fit, xgb_predict,
@@ -388,7 +390,7 @@ def main() -> None:
                 hist = pd.DataFrame({c[5:]: out[c] for c in out if c.startswith("hist_")})
                 rows["history"].append(hist.assign(regime=regime, model=spec_m.name, seed=seed))
                 train_info[(regime, spec_m.name, seed)] = {"epochs": len(hist),
-                                                           "best_epoch": int(hist["val_loss"].idxmin()) + 1,
+                                                           "best_epoch": kept_epoch(hist["val_loss"]),
                                                            "train_seconds": float(hist["seconds"].sum())}
                 if regime == MAIN:
                     keep.setdefault("weights", {}).setdefault(spec_m.name, []).append(weights)

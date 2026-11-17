@@ -224,7 +224,8 @@ last value towards the training mean, x_hat = m x + (1 - m)(g x_last + (1 - g) x
 b)), and decays the hidden state between steps with g_h = exp(-max(0, W delta + b)). All recurrent models share one
 configuration found by 20 Optuna trials on the GRU (12 in the challenge regime; best: 32 hidden units, dropout 0.19,
 learning rate 1.2e-3, batch 256): Adam, binary cross-entropy, gradient clipping, early stopping on validation loss
-(patience 5, at most 30 epochs). Five seeds are averaged.
+(patience 5, at most 30 epochs; an epoch replaces the kept weights only if it lowers the best validation loss by more
+than 1e-4, and `seed_results.csv` reports that kept epoch as `best_epoch`). Five seeds are averaged.
 
 **Blend.** The mean of the XGBoost risk and the risk of the recurrent model with the best validation AUROC (the GRU).
 
