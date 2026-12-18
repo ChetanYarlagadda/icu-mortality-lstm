@@ -1,6 +1,27 @@
-# ICU Mortality from Irregular Vital-Sign Time Series
+<!-- header:start -->
+<div align="center">
+
+<img src=".github/assets/banner.png" alt="Recurrent nets did not beat XGBoost in the ICU XGBoost against LSTM, GRU and GRU-D on 12,000 ICU stays from the PhysioNet 2012 challenge." width="100%">
+
+<br>
 
 [![CI](https://github.com/ChetanYarlagadda/icu-mortality-lstm/actions/workflows/ci.yml/badge.svg)](https://github.com/ChetanYarlagadda/icu-mortality-lstm/actions/workflows/ci.yml)
+![models: XGBoost, LSTM, GRU-D](https://img.shields.io/badge/models-XGBoost%2C_LSTM%2C_GRU--D-1b1b1f?style=flat-square)
+![framework: PyTorch](https://img.shields.io/badge/framework-PyTorch-1b1b1f?style=flat-square)
+![data: PhysioNet 2012](https://img.shields.io/badge/data-PhysioNet_2012-1b1b1f?style=flat-square)
+![tracking: MLflow](https://img.shields.io/badge/tracking-MLflow-1b1b1f?style=flat-square)
+[![license: MIT](https://img.shields.io/badge/license-MIT-1b1b1f?style=flat-square)](LICENSE)
+
+**[Key findings](#key-findings)** · **[Results](#results)** · **[Method](#method)** · **[Limitations](#validation-and-limitations)**
+
+</div>
+<!-- header:end -->
+
+## What this is
+
+Hospitals record a patient's vital signs and lab results at irregular times. This project asks whether neural networks that read the raw first 48 hours of an intensive-care stay predict in-hospital death better than a simpler model fed summary statistics such as the minimum, maximum and average.
+
+On 4,000 held-out stays the simpler model was **not beaten**: XGBoost scored AUROC 0.882, the best recurrent network 0.871. **Which tests were ordered, and when, was predictive by itself.** Research only, not for clinical use.
 
 **Do recurrent networks that read the raw, irregular first 48 hours of an ICU stay predict in-hospital death better
 than a gradient-boosted tree on simple summary statistics, and how much of the signal lies in *when* things were
@@ -327,3 +348,9 @@ the raw files are not redistributed, and the derived values in `reports/results/
 - Methods: Chen and Guestrin (2016), XGBoost; Akiba et al. (2019), Optuna; Lundberg et al. (2020), TreeSHAP;
   Hochreiter and Schmidhuber (1997), LSTM; Cho et al. (2014), GRU; Platt (1999), Platt scaling; Hosmer and Lemeshow
   (2000), goodness of fit.
+
+---
+
+<div align="center">
+<sub>Built by <a href="https://chetansaiyarlagadda.com">Chetan Sai Yarlagadda</a> · <a href="https://github.com/ChetanYarlagadda">more projects</a></sub>
+</div>
